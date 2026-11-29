@@ -83,5 +83,22 @@ class Clock{
     assert.equal(runs,2,'a new explicit save can resume synchronization');
     queue.dispose();
   }
-  console.log('Aetheria cloud sync queue: debounce, serialization, retry, conflict pause, opt-in resume and in-flight pause recovery passed.');
+  {
+    const clock=new Clock();let runs=0,cancelled=0;
+    const queue=new CloudSyncQueue({
+      run:async()=>{runs++;},delay:10,
+      onState:state=>{if(state==='cancelled')cancelled++;},
+      setTimer:clock.setTimer.bind(clock),clearTimer:clock.clearTimer.bind(clock)
+    });
+    queue.schedule();
+    assert.equal(queue.pending,true);
+    assert.equal(queue.cancelPending(),true);
+    assert.equal(queue.pending,false,'a manual cloud save can cancel its now-obsolete debounce');
+    assert.equal(clock.jobs.size,0,'cancelPending clears the scheduled timer');
+    await clock.advance(20);
+    assert.equal(runs,0,'a manually committed checkpoint is not sent a second time');
+    assert.equal(cancelled,1);
+    queue.dispose();
+  }
+  console.log('Aetheria cloud sync queue: manual-checkpoint cancellation, debounce, serialization, retry, conflict pause, opt-in resume and in-flight pause recovery passed.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
