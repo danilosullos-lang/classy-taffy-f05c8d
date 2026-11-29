@@ -193,7 +193,12 @@ function saveCloudCore({automatic=false}={}){
       lastSyncedFingerprint=localFp;
       const pendingAfter=readPending();
       if(pendingAfter&&Number(pendingAfter.slot)===slot){
-        if(pendingAfter.fingerprint===localFp)clearPending();
+        if(pendingAfter.fingerprint===localFp){
+          clearPending();
+          // A manual save has already committed this exact checkpoint; cancel
+          // its debounce timer so it cannot run again without a pending marker.
+          if(!automatic)queue.cancelPending();
+        }
         else if(Number(pendingAfter.revision)===expectedRevision){
           writePending({id:selected.value.startsWith('new:')?null:selected.value,slot,revision,fingerprint:pendingAfter.fingerprint});
         }
