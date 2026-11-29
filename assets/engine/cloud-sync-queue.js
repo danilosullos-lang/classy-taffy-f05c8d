@@ -71,6 +71,16 @@
         if(this.pending&&this.timer===null&&!this.paused&&!this.disposed)this._arm(this.delay);
       }
     }
+    // Cancel only queued work. An already-running HTTP request is not aborted.
+    cancelPending(){
+      if(this.disposed)return false;
+      this.pending=false;
+      if(this.timer!==null)this.clearTimer(this.timer);
+      this.timer=null;
+      this.retries=0;
+      this._emit('cancelled');
+      return true;
+    }
     pause({clearPending=true}={}){
       this.paused=true;
       if(this.timer!==null)this.clearTimer(this.timer);
