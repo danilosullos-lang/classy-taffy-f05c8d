@@ -28,4 +28,5 @@ assert.match(source,/if\(accountId!==api\.accountId\)return \[\]/,'late characte
 assert.match(source,/baselineAccountId/,'the cloud baseline must remember which account was reconciled');
 assert.match(source,/baselineAccountId!==accountId/,'automatic saves must reject a baseline from a different account');
 assert.match(source,/baselineAccountId!==api\.accountId/,'local save notifications must wait until the active account list is reconciled');
+assert.match(source,/if\(!automatic\)queue\.cancelPending\(\)/,'a manual save must cancel its already-committed debounce checkpoint');
 console.log('Aetheria account UI: revision-safe slots, account-isolated checkpoints and account-bound baseline passed.');
