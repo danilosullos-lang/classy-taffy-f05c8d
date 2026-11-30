@@ -158,6 +158,10 @@ jobs:
           node tests/auth-core.mjs
           node tests/rls-transaction.mjs
           node tests/character-validation.mjs
+      - name: Test authenticated character API handler
+        run: |
+          node --check tests/characters-api.mjs
+          node tests/characters-api.mjs
       - name: Test imported combat engine
         run: node tests/combat-core.cjs
       - name: Test death and respawn lifecycle
