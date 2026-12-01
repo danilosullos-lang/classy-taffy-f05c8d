@@ -162,6 +162,14 @@ jobs:
         run: |
           node --check tests/characters-api.mjs
           node tests/characters-api.mjs
+      - name: Install pinned PostgreSQL API test driver
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund pg@8.16.3
+      - name: Exercise character API handler against PostgreSQL and RLS
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/aetheria_test
+        run: |
+          node --check tests/characters-api-postgres.mjs
+          node tests/characters-api-postgres.mjs
       - name: Test imported combat engine
         run: node tests/combat-core.cjs
       - name: Test death and respawn lifecycle
