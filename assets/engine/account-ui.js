@@ -92,6 +92,7 @@ function disableAutoSync(message){
   if(message)status.textContent=message;
 }
 let listRequestSequence=0;
+function invalidateListRequests(){listRequestSequence++;}
 async function list(){
   const requestSequence=++listRequestSequence;
   const accountId=api.accountId;
@@ -303,6 +304,7 @@ slots.addEventListener('change',()=>{
   if(autoSync.checked&&baseline==='mismatch')disableAutoSync('O personagem selecionado difere da cópia local. Faça um salvamento manual ou restaure a nuvem antes de continuar.');
 });
 button('Entrar',card,async()=>{
+  invalidateListRequests();
   const previousAccountId=api.accountId;
   queue.pause();
   try{await api.login(email.value,pass.value);baselineReady=false;baselineSlot='';baselineAccountId='';setAuthView(true);await list();}
@@ -312,6 +314,7 @@ button('Entrar',card,async()=>{
   }
 });
 button('Criar conta',card,async()=>{
+  invalidateListRequests();
   const previousAccountId=api.accountId;
   queue.pause();
   try{await api.register(email.value,pass.value);baselineReady=false;baselineSlot='';baselineAccountId='';setAuthView(true);await list();}
@@ -331,6 +334,7 @@ button('Restaurar selecionado',cloud,()=>{
 });
 button('Atualizar lista',cloud,()=>list().catch(()=>{}));
 button('Sair',cloud,()=>{
+  invalidateListRequests();
   queue.pause();
   baselineReady=false;baselineSlot='';baselineAccountId='';
   api.logout();
