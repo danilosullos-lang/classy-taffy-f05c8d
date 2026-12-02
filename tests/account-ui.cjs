@@ -29,4 +29,8 @@ assert.match(source,/baselineAccountId/,'the cloud baseline must remember which 
 assert.match(source,/baselineAccountId!==accountId/,'automatic saves must reject a baseline from a different account');
 assert.match(source,/baselineAccountId!==api\.accountId/,'local save notifications must wait until the active account list is reconciled');
 assert.match(source,/if\(!automatic\)queue\.cancelPending\(\)/,'a manual save must cancel its already-committed debounce checkpoint');
+assert.match(source,/let listRequestSequence=0/,'character-list requests must have a monotonic generation');
+assert.match(source,/const requestSequence=\+\+listRequestSequence/,'each character-list request must supersede older requests');
+assert.match(source,/if\(requestSequence!==listRequestSequence\)return \[\]/,'out-of-order successful list responses must be ignored');
+assert.match(source,/if\(accountId!==api.accountId\|\|requestSequence!==listRequestSequence\)return \[\]/,'out-of-order failures must not overwrite current account status');
 console.log('Aetheria account UI: revision-safe slots, account-isolated checkpoints and account-bound baseline passed.');
