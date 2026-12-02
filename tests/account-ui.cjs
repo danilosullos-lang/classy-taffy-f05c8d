@@ -33,4 +33,6 @@ assert.match(source,/let listRequestSequence=0/,'character-list requests must ha
 assert.match(source,/const requestSequence=\+\+listRequestSequence/,'each character-list request must supersede older requests');
 assert.match(source,/if\(requestSequence!==listRequestSequence\)return \[\]/,'out-of-order successful list responses must be ignored');
 assert.match(source,/if\(accountId!==api.accountId\|\|requestSequence!==listRequestSequence\)return \[\]/,'out-of-order failures must not overwrite current account status');
+assert.match(source,/function invalidateListRequests\(\)\{listRequestSequence\+\+;\}/,'session transitions must invalidate in-flight character-list requests');
+assert.equal((source.match(/invalidateListRequests\(\);/g)||[]).length,3,'login, registration and logout must each invalidate pending list requests');
 console.log('Aetheria account UI: revision-safe slots, account-isolated checkpoints and account-bound baseline passed.');
