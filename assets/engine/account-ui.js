@@ -91,12 +91,15 @@ function disableAutoSync(message){
   queue.pause();
   if(message)status.textContent=message;
 }
+let listRequestSequence=0;
 async function list(){
+  const requestSequence=++listRequestSequence;
   const accountId=api.accountId;
   const previous=slots.value;
   try{
     const characters=await api.listCharacters();
     if(accountId!==api.accountId)return [];
+    if(requestSequence!==listRequestSequence)return [];
     slots.replaceChildren();
     const occupied=new Set();
     characters.forEach(character=>{
@@ -129,6 +132,7 @@ async function list(){
     }
     return characters;
   }catch(error){
+    if(accountId!==api.accountId||requestSequence!==listRequestSequence)return [];
     status.textContent='Não foi possível atualizar a lista: '+error.message;
     throw error;
   }
