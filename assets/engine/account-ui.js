@@ -365,7 +365,8 @@ const originalSave=window.save;
 if(typeof originalSave==='function'&&!window.__aetheriaCloudSaveHooked){
   window.save=function(force,options){
     const result=originalSave.apply(this,arguments);
-    if(result&&!(options&&options.skipCloudSync))scheduleCloudSync();
+    // Cloud sync must never run when the authoritative local save failed.
+    if(result===true&&!(options&&options.skipCloudSync))scheduleCloudSync();
     return result;
   };
   window.__aetheriaCloudSaveHooked=true;
