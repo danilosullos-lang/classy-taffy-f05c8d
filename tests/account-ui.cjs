@@ -19,6 +19,7 @@ assert.match(source,/queue\.resume\(\{schedule:false\}\)/,'a matching baseline m
 assert.match(source,/queue\.pause\(\)/,'automatic sync must be cancellable and pause on logout');
 assert.match(source,/delay:1600/,'automatic sync must debounce frequent local saves');
 assert.match(source,/window\.save=function\(force,options\)/,'the existing local save must notify the optional cloud queue');
+assert.match(source,/if\(result===true&&!\(options&&options\.skipCloudSync\)\)scheduleCloudSync\(\)/,'cloud sync must only be scheduled after the local save explicitly succeeds');
 assert.match(source,/aetheria\.cloud\.autosync\.v2:/,'automatic-sync preference must be scoped to the authenticated account');
 assert.match(source,/aetheria\.cloud\.pending\.v2:/,'pending checkpoints must be isolated per account');
 assert.match(source,/api\.accountId/,'cloud queue must require the server-returned account identity');
