@@ -2,6 +2,12 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const gameSource = fs.readFileSync('index.html', 'utf8');
 const accountUiSource = fs.readFileSync('assets/engine/account-ui.js', 'utf8');
+if (!gameSource.includes('save_local_restore_failed') ||
+    !gameSource.includes('save_local_restore_not_committed') ||
+    !gameSource.includes('matchesPayload(localStorage.getItem(\'sapo3\'))') ||
+    !gameSource.includes('sv=previous.sv;inv=previous.inv;uid=previous.uid;')) {
+  throw new Error('Cloud restore must verify durable local persistence and roll back in-memory state before refusing reload.');
+}
 if (!gameSource.includes('assets/engine/account-client.js') || !gameSource.includes('assets/engine/account-ui.js') ||
     !gameSource.includes('window.AetheriaGameBridge=') || !accountUiSource.includes('expectedRevision') ||
     !accountUiSource.includes('character_revision_conflict') ||
