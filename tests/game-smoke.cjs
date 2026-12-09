@@ -124,6 +124,57 @@ if (!gameSource.includes("function rpgStarterRealmBuildCollisions") ||
     }, { timeout: 60000 });
     await page.waitForFunction(() => !!window.AetheriaCloudSyncQueue && !!window.AetheriaAccountCloudSync, { timeout: 10000 });
 
+    // Exercise cloud-restore rollback against real browser Storage failures.
+    const restoreFailureAudit = await page.evaluate(() => {
+      const originalSet = Storage.prototype.setItem;
+      const originalRemove = Storage.prototype.removeItem;
+      const oldPrimary = localStorage.getItem('sapo3');
+      const oldRecovery = localStorage.getItem('sapo3_recovery');
+      const oldSv = sv, oldInv = inv, oldUid = uid;
+      const payload = { sv: { lv: 37, xp: 12345, restoreProbe: 'cloud-restore-test' }, inv: [{ id: 'restore-probe' }], uid: 987654 };
+      const run = (failPrimary, failRecovery) => {
+        Storage.prototype.setItem = function(key, value) {
+          if ((key === 'sapo3' && failPrimary) || (key === 'sapo3_recovery' && failRecovery)) {
+            throw new DOMException('Simulated quota/storage failure', 'QuotaExceededError');
+          }
+          return originalSet.call(this, key, value);
+        };
+        let error = '';
+        try { AetheriaGameBridge.applySave(payload); }
+        catch (e) { error = String(e && e.message || e); }
+        return {
+          error,
+          rolledBack: sv === oldSv && inv === oldInv && uid === oldUid,
+          primaryUnchanged: localStorage.getItem('sapo3') === oldPrimary,
+          recoveryUnchanged: localStorage.getItem('sapo3_recovery') === oldRecovery
+        };
+      };
+      try {
+        const bothFail = run(true, true);
+        const recoveryOnly = run(true, false);
+        return { bothFail, recoveryOnly };
+      } finally {
+        Storage.prototype.setItem = originalSet;
+        Storage.prototype.removeItem = originalRemove;
+        sv = oldSv; inv = oldInv; uid = oldUid;
+        if (oldPrimary === null) originalRemove.call(localStorage, 'sapo3');
+        else originalSet.call(localStorage, 'sapo3', oldPrimary);
+        if (oldRecovery === null) originalRemove.call(localStorage, 'sapo3_recovery');
+        else originalSet.call(localStorage, 'sapo3_recovery', oldRecovery);
+      }
+    });
+    if (restoreFailureAudit.bothFail.error !== 'save_local_restore_failed' ||
+        !restoreFailureAudit.bothFail.rolledBack ||
+        !restoreFailureAudit.bothFail.primaryUnchanged ||
+        !restoreFailureAudit.bothFail.recoveryUnchanged ||
+        restoreFailureAudit.recoveryOnly.error !== 'save_local_restore_not_committed' ||
+        !restoreFailureAudit.recoveryOnly.rolledBack ||
+        !restoreFailureAudit.recoveryOnly.primaryUnchanged ||
+        !restoreFailureAudit.recoveryOnly.recoveryUnchanged) {
+      throw new Error('Falha real de armazenamento não preservou o save anterior: ' + JSON.stringify(restoreFailureAudit));
+    }
+
+
     const runtimeLibraries = await page.evaluate(() => ({
       three: !!window.THREE,
       gltfLoader: !!(window.THREE && THREE.GLTFLoader),
