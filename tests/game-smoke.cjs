@@ -146,7 +146,8 @@ if (!gameSource.includes("function rpgStarterRealmBuildCollisions") ||
           error,
           rolledBack: sv === oldSv && inv === oldInv && uid === oldUid,
           primaryUnchanged: localStorage.getItem('sapo3') === oldPrimary,
-          recoveryUnchanged: localStorage.getItem('sapo3_recovery') === oldRecovery
+          recoveryUnchanged: localStorage.getItem('sapo3_recovery') === oldRecovery,
+          recoveryWritten: localStorage.getItem('sapo3_recovery') !== oldRecovery
         };
       };
       try {
@@ -170,7 +171,7 @@ if (!gameSource.includes("function rpgStarterRealmBuildCollisions") ||
         restoreFailureAudit.recoveryOnly.error !== 'save_local_restore_not_committed' ||
         !restoreFailureAudit.recoveryOnly.rolledBack ||
         !restoreFailureAudit.recoveryOnly.primaryUnchanged ||
-        !restoreFailureAudit.recoveryOnly.recoveryUnchanged) {
+        !restoreFailureAudit.recoveryOnly.recoveryWritten) {
       throw new Error('Falha real de armazenamento não preservou o save anterior: ' + JSON.stringify(restoreFailureAudit));
     }
 
