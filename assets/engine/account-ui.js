@@ -91,8 +91,8 @@ function disableAutoSync(message){
   queue.pause();
   if(message)status.textContent=message;
 }
-let listRequestSequence=0;
-function invalidateListRequests(){listRequestSequence++;}
+let listRequestSequence=0,sessionGeneration=0;
+function invalidateListRequests(){listRequestSequence++;sessionGeneration++;}
 async function list(){
   const requestSequence=++listRequestSequence;
   const accountId=api.accountId;
@@ -142,6 +142,7 @@ let cloudSaveInFlight=null;
 function saveCloudCore({automatic=false}={}){
   if(cloudSaveInFlight)return cloudSaveInFlight;
   const task=(async()=>{
+    const generation=sessionGeneration;
     const accountId=api.accountId;
     const selected=slots.selectedOptions&&slots.selectedOptions[0];
     if(!selected)throw new Error('Selecione um espaço de personagem.');
@@ -182,7 +183,7 @@ function saveCloudCore({automatic=false}={}){
         }
         throw error;
       }
-      if(accountId!==api.accountId)throw Object.assign(new Error('cloud_account_changed_during_save'),{status:409});
+      if(generation!==sessionGeneration||accountId!==api.accountId)throw Object.assign(new Error('cloud_account_changed_during_save'),{status:409});
       const saved=result||{};
       const revision=Number.isSafeInteger(saved.revision)?saved.revision:expectedRevision+1;
       if(saved.id){
