@@ -25,6 +25,8 @@ assert.match(source,/aetheria\.cloud\.pending\.v2:/,'pending checkpoints must be
 assert.match(source,/api\.accountId/,'cloud queue must require the server-returned account identity');
 assert.match(source,/never import them into an account-scoped queue/,'legacy profile-wide checkpoints must not leak into another account');
 assert.match(source,/cloud_account_changed_during_save/,'a late save response must not mutate the newly selected account UI');
+assert.match(source,/cloudSaveInFlight\.generation!==generation/,'a save still in flight from a prior login/logout generation must not be reused as the current session save');
+assert.match(source,/cloud_save_from_prior_session_in_flight/,'a new session must receive an explicit retryable conflict while a prior session save is still settling');
 assert.match(source,/let listRequestSequence=0,sessionGeneration=0/,'session transitions must advance a generation for in-flight save responses');
 assert.match(source,/generation!==sessionGeneration\|\|accountId!==api\.accountId/,'late cloud save responses from an earlier login/logout generation must not mutate the current session UI');
 assert.match(source,/if\(accountId!==api\.accountId\)return \[\]/,'late character-list responses from a previous account must be ignored');
