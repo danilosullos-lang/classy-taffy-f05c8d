@@ -140,10 +140,13 @@ async function list(){
 }
 let cloudSaveInFlight=null;
 function saveCloudCore({automatic=false}={}){
-  if(cloudSaveInFlight)return cloudSaveInFlight;
+  const generation=sessionGeneration;
+  if(cloudSaveInFlight){
+    if(cloudSaveInFlight.generation!==generation)return Promise.reject(Object.assign(new Error('cloud_save_from_prior_session_in_flight'),{status:409}));
+    return cloudSaveInFlight.promise;
+  }
+  const accountId=api.accountId;
   const task=(async()=>{
-    const generation=sessionGeneration;
-    const accountId=api.accountId;
     const selected=slots.selectedOptions&&slots.selectedOptions[0];
     if(!selected)throw new Error('Selecione um espaço de personagem.');
     const payload=window.AetheriaGameBridge.getSave();
@@ -214,8 +217,8 @@ function saveCloudCore({automatic=false}={}){
       return saved;
     }finally{slots.disabled=wasDisabled;}
   })();
-  cloudSaveInFlight=task;
-  return task.finally(()=>{if(cloudSaveInFlight===task)cloudSaveInFlight=null;});
+  cloudSaveInFlight={generation,promise:task};
+  return task.finally(()=>{if(cloudSaveInFlight&&cloudSaveInFlight.promise===task)cloudSaveInFlight=null;});
 }
 function reportCloudError(error){
   if(error.status===409||error.message==='character_revision_conflict'||error.message==='cloud_sync_checkpoint_mismatch'||error.message==='cloud_account_changed_during_save'){
