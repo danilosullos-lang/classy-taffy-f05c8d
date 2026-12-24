@@ -85,11 +85,11 @@ class Element{
   const login=byLabel('Entrar'),logout=byLabel('Sair'),save=byLabel('Salvar na nuvem');
   await login.onclick();
   const select=elements.find(node=>node.tagName==='select');
-  const status=elements.filter(node=>node.tagName==='p')[1];
+  const status=elements.find(node=>node.tagName==='p');
   assert.ok(select&&select.selectedOptions.length,'account list must select the existing character');
   const initial=select.selectedOptions[0];
   assert.equal(initial.dataset.revision,'4');
-  await save.onclick();
+  const firstSave=save.onclick();
   assert.equal(saveCalls,1,'first session must start exactly one pending HTTP save');
   logout.onclick();
   await login.onclick();
@@ -99,6 +99,7 @@ class Element{
   assert.equal(saveCalls,1,'new session must not reuse or duplicate the old in-flight HTTP request');
   assert.match(elements.find(node=>node.tagName==='p'&&node.textContent.includes('Conflito de revisão')).textContent,/Conflito de revisão/);
   first.resolve({id:'char-1',slot:0,name:'Teste',level:8,classId:'warrior',revision:5,data:{v:1,sv:{name:'old response'},inv:[]}});
+  await firstSave;
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(select.selectedOptions[0].dataset.revision,'4','late old-session response must not advance the new session revision');
   assert.doesNotMatch(status.textContent,/Save sincronizado/,'late response must not publish a success status into the new session');
