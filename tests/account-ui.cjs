@@ -83,9 +83,10 @@ class Element{
   const buttons=elements.filter(node=>node.tagName==='button');
   const byLabel=label=>{const found=buttons.find(node=>node.textContent===label);assert.ok(found,'missing UI button '+label);return found;};
   const login=byLabel('Entrar'),logout=byLabel('Sair'),save=byLabel('Salvar na nuvem');
+  const status=elements.find(node=>node.tagName==='p'&&node.textContent.includes('Modo offline ativo'));
+  assert.ok(status,'account status element must exist before login');
   await login.onclick();
   const select=elements.find(node=>node.tagName==='select');
-  const status=elements.find(node=>node.tagName==='p'&&node.textContent.includes('Modo offline ativo'));
   assert.ok(select&&select.selectedOptions.length,'account list must select the existing character');
   const initial=select.selectedOptions[0];
   assert.equal(initial.dataset.revision,'4');
