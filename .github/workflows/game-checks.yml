@@ -164,6 +164,12 @@ jobs:
           node tests/characters-api.mjs
       - name: Install pinned PostgreSQL API test driver
         run: npm install --no-save --ignore-scripts --no-audit --no-fund pg@8.16.3
+      - name: Test concurrent character revision writes with independent PostgreSQL connections
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/aetheria_test
+        run: |
+          node --check tests/postgres-concurrency.mjs
+          node tests/postgres-concurrency.mjs
       - name: Exercise character API handler against PostgreSQL and RLS
         env:
           DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/aetheria_test
